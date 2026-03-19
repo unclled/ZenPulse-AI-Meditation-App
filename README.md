@@ -1,16 +1,8 @@
-# zenpulse
-
-A new Flutter project.
-
-## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+ИИ хуже всего справляется со случаями, когда требуется обработать пограничные случаи (подходящие
+размеры шрифтов, карточек, расположение компонентов на экране...), а также сложные описательные
+моменты, особенно, если пользователь задал неоднозначный промпт.
+В идеальном сценарии эти случаи должен обрабатывать пользователь вручную, либо давать уточняющий
+промпт, который поэтапно покажет нейросети результат, который желает пользователь.
+Для контроля обработки маленьких экранов ИИ, я прямо в промпте указывал требование обработать
+пограничные случаи для экранов с низким dp и большим шрифтом. Требовал отображать полный текст для
+ключевой информации вместо Ellipsis.
