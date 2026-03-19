@@ -12,8 +12,10 @@ import 'package:zenpulse/data/repository/MeditationRepositoryImpl.dart';
 import 'package:zenpulse/data/repository/MoodRepositoryImpl.dart';
 import 'package:zenpulse/data/repository/SubscriptionPlanRepositoryImpl.dart';
 import 'package:zenpulse/presentation/bloc/meditations/meditations_bloc.dart';
+import 'package:zenpulse/presentation/bloc/ai_mood/ai_mood_bloc.dart';
 import 'package:zenpulse/presentation/bloc/moods/moods_bloc.dart';
 import 'package:zenpulse/presentation/bloc/subscription_plans/subscription_plans_bloc.dart';
+import 'package:zenpulse/presentation/bloc/subscription/subscription_bloc.dart';
 
 import 'package:zenpulse/main.dart';
 
@@ -44,14 +46,22 @@ void main() {
               repository: moodRepository,
             )..add(const LoadMoods()),
           ),
+          BlocProvider(
+            create: (_) => AiMoodBloc(moodRepository: moodRepository),
+          ),
+          BlocProvider(
+            create: (_) => SubscriptionBloc(),
+          ),
         ],
         child: const ZenPulseApp(),
       ),
     );
 
     // Allow initial bloc events to run.
-    await tester.pumpAndSettle();
+    // NOTE: HomeScreen содержит бесконечную анимацию (breathing),
+    // поэтому `pumpAndSettle()` может таймаутить.
+    await tester.pump(const Duration(seconds: 2));
 
-    expect(find.text('ZenPulse'), findsOneWidget);
+    expect(find.text('Как ваше настроение сегодня?'), findsOneWidget);
   });
 }

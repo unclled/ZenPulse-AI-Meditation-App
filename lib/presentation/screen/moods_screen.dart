@@ -1,23 +1,32 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:zenpulse/presentation/bloc/moods/moods_bloc.dart';
 import 'package:zenpulse/presentation/widget/mood_card.dart';
+import 'package:zenpulse/presentation/widget/telegram_floating_bottom_nav.dart';
 
 class MoodsScreen extends StatelessWidget {
   const MoodsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Choose Your Mood'),
-      ),
-      body: Padding(
+    return SafeArea(
+      bottom: false, // allow content to scroll under floating bottom nav
+      child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Text(
+              'Настроения',
+              style: TextStyle(
+                color: Colors.white.withValues(alpha: 0.92),
+                fontWeight: FontWeight.w900,
+                fontSize: MediaQuery.textScalerOf(context)
+                    .scale(18)
+                    .clamp(16, 22),
+              ),
+            ),
+            SizedBox(height: MediaQuery.sizeOf(context).width < 420 ? 12 : 16),
             Expanded(
               child: BlocBuilder<MoodsBloc, MoodsState>(
                 builder: (context, state) {
@@ -29,6 +38,10 @@ class MoodsScreen extends StatelessWidget {
                   }
                   if (state is MoodsLoaded) {
                     return ListView.separated(
+                      padding: EdgeInsets.only(
+                        bottom: TelegramFloatingBottomNav
+                            .contentBottomPadding(context),
+                      ),
                       itemCount: state.moods.length,
                       separatorBuilder: (_, __) => const Divider(),
                       itemBuilder: (context, index) {
@@ -39,11 +52,6 @@ class MoodsScreen extends StatelessWidget {
                   return const SizedBox.shrink();
                 },
               ),
-            ),
-            const SizedBox(height: 12),
-            OutlinedButton(
-              onPressed: () => context.go('/'),
-              child: const Text('Back to home'),
             ),
           ],
         ),

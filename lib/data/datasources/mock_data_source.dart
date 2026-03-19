@@ -36,13 +36,18 @@ class MockDataSource {
   ];
 
   // Моковые тарифы подписки (2 шт)
-  final List<SubscriptionPlanModel> _mockPlans = const [
+  final List<SubscriptionPlanModel> _mockPlans = const[
     SubscriptionPlanModel(
       id: 'm1',
       title: 'Месячный',
       price: 4.99,
       period: 'month',
       isBestValue: false,
+      benefits:[
+        'Все медитации',
+        'Без рекламы',
+        'Офлайн доступ',
+      ],
     ),
     SubscriptionPlanModel(
       id: 'y1',
@@ -50,6 +55,11 @@ class MockDataSource {
       price: 29.99,
       period: 'year',
       isBestValue: true,
+      benefits:[
+        'Всё из тарифа на месяц',
+        'Выгода 50%', // Явный акцент на экономии - триггер к покупке
+        'Приоритетная поддержка',
+      ],
     ),
   ];
 
