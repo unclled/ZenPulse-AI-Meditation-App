@@ -21,10 +21,6 @@ class MainLayoutScreen extends StatelessWidget {
         icon: Icons.home_rounded,
       ),
       TelegramFloatingBottomNavItem(
-        route: '/moods',
-        icon: Icons.mood_rounded,
-      ),
-      TelegramFloatingBottomNavItem(
         route: '/subscription',
         icon: Icons.workspace_premium_rounded,
       ),

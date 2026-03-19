@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -38,190 +39,163 @@ class _PaywallScreenState extends State<PaywallScreen> {
             final double bottomButtonHeight = isSmall ? 56 : 60;
             final double bottomNavOffset =
                 TelegramFloatingBottomNav.overlayBottomOffset(context);
+            // Доп. пространство снизу, чтобы контент (включая кнопку) можно
+            // было доскроллить выше плавающей навигации.
             final double bottomPaddingForScroll =
-                bottomButtonHeight + 26 + bottomNavOffset;
+                bottomButtonHeight + 26 + bottomNavOffset + 120;
 
-            return Stack(
-              children: [
-                Positioned.fill(
-                  child: SingleChildScrollView(
-                    padding: EdgeInsets.only(
-                      left: horizontalPadding,
-                      right: horizontalPadding,
-                      top: isSmall ? 18 : 24,
-                      bottom: bottomPaddingForScroll,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                          Text(
-                            'С подпиской Premium',
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: (isSmall ? 30 : 40) *
-                                  MediaQuery.textScalerOf(context).scale(1.0),
-                              height: 1.08,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.white,
-                              letterSpacing: 0.2,
-                            ),
-                          ),
-                          SizedBox(height: isSmall ? 14 : 18),
-
-                          _AdvantagesList(isSmall: isSmall),
-                          SizedBox(height: isSmall ? 22 : 28),
-                          SizedBox(height: isSmall ? 6 : 8),
-
-                          Text(
-                            'Наши тарифы',
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontSize: isSmall ? 18 : 21,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          SizedBox(height: isSmall ? 12 : 16),
-
-                          BlocBuilder<SubscriptionPlansBloc,
-                              SubscriptionPlansState>(
-                            builder: (context, state) {
-                              if (state is SubscriptionPlansLoading) {
-                                return SizedBox(
-                                  height: 220,
-                                  child: const Center(
-                                    child: CircularProgressIndicator(),
-                                  ),
-                                );
-                              }
-
-                              if (state is SubscriptionPlansError) {
-                                return SizedBox(
-                                  height: 220,
-                                  child: Center(
-                                    child: Text(
-                                      state.message,
-                                      style: const TextStyle(color: Colors.white),
-                                    ),
-                                  ),
-                                );
-                              }
-
-                              if (state is SubscriptionPlansLoaded) {
-                                final List<SubscriptionPlanEntity> plans =
-                                    state.plans.take(2).toList();
-
-                                if (_selectedPlanId == null && !_autoSelected) {
-                                  WidgetsBinding.instance
-                                      .addPostFrameCallback((_) {
-                                    if (!mounted) return;
-                                    setState(() {
-                                      _selectedPlanId = plans.isEmpty
-                                          ? null
-                                          : (plans
-                                                  .firstWhere(
-                                                    (p) => p.isBestValue,
-                                                    orElse: () => plans.first,
-                                                  )
-                                                  .id);
-                                      _autoSelected = true;
-                                    });
-                                  });
-                                }
-
-                                if (plans.length < 2) {
-                                  return const SizedBox.shrink();
-                                }
-
-                                final SubscriptionPlanEntity first = plans[0];
-                                final SubscriptionPlanEntity second = plans[1];
-
-                                return LayoutBuilder(
-                                  builder: (context, cardConstraints) {
-                                    final bool narrow =
-                                        cardConstraints.maxWidth < 420;
-                                    return narrow
-                                        ? Column(
-                                            children: [
-                                              _TariffCard(
-                                                plan: first,
-                                                isBestValue: first.isBestValue,
-                                                isSelected:
-                                                    _selectedPlanId == first.id,
-                                                onTap: () => setState(() {
-                                                  _selectedPlanId = first.id;
-                                                }),
-                                              ),
-                                              SizedBox(height: 14),
-                                              _TariffCard(
-                                                plan: second,
-                                                isBestValue: second.isBestValue,
-                                                isSelected:
-                                                    _selectedPlanId == second.id,
-                                                onTap: () => setState(() {
-                                                  _selectedPlanId = second.id;
-                                                }),
-                                              ),
-                                            ],
-                                          )
-                                        : Row(
-                                            children: [
-                                              Expanded(
-                                                child: _TariffCard(
-                                                  plan: first,
-                                                  isBestValue: first.isBestValue,
-                                                  isSelected:
-                                                      _selectedPlanId == first.id,
-                                                  onTap: () => setState(() {
-                                                    _selectedPlanId = first.id;
-                                                  }),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 14),
-                                              Expanded(
-                                                child: _TariffCard(
-                                                  plan: second,
-                                                  isBestValue: second.isBestValue,
-                                                  isSelected:
-                                                      _selectedPlanId == second.id,
-                                                  onTap: () => setState(() {
-                                                    _selectedPlanId = second.id;
-                                                  }),
-                                                ),
-                                              ),
-                                            ],
-                                          );
-                                  },
-                                );
-                              }
-
-                              return const SizedBox.shrink();
-                            },
-                          ),
-
-                          SizedBox(height: isSmall ? 22 : 28),
-
-                          Text(
-                            'Безопасная оплата. Отменить можно в любой момент.',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              color: Colors.white.withValues(alpha: 0.65),
-                              fontSize: isSmall ? 13 : 14,
-                              height: 1.35,
-                            ),
-                          ),
-                          SizedBox(height: isSmall ? 10 : 18),
-                        ],
-                      ),
+            return SingleChildScrollView(
+              padding: EdgeInsets.only(
+                left: horizontalPadding,
+                right: horizontalPadding,
+                top: isSmall ? 18 : 24,
+                bottom: bottomPaddingForScroll,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Наши тарифы',
+                    style: TextStyle(
+                      fontSize: (isSmall ? 30 : 40) *
+                          MediaQuery.textScalerOf(context).scale(1.0),
+                      height: 1.08,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      letterSpacing: 0.2,
                     ),
                   ),
+                  SizedBox(height: isSmall ? 14 : 18),
 
-                // Фиксированная кнопка внизу.
-                Positioned(
-                  left: horizontalPadding,
-                  right: horizontalPadding,
-                  bottom: bottomNavOffset,
-                  child: SizedBox(
+                  BlocBuilder<SubscriptionPlansBloc, SubscriptionPlansState>(
+                    builder: (context, state) {
+                      if (state is SubscriptionPlansLoading) {
+                        return SizedBox(
+                          height: 220,
+                          child: const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                      }
+
+                      if (state is SubscriptionPlansError) {
+                        return SizedBox(
+                          height: 220,
+                          child: Center(
+                            child: Text(
+                              state.message,
+                              style: const TextStyle(color: Colors.white),
+                            ),
+                          ),
+                        );
+                      }
+
+                      if (state is SubscriptionPlansLoaded) {
+                        final List<SubscriptionPlanEntity> plans =
+                            state.plans.take(2).toList();
+
+                        if (_selectedPlanId == null && !_autoSelected) {
+                          WidgetsBinding.instance
+                              .addPostFrameCallback((_) {
+                            if (!mounted) return;
+                            setState(() {
+                              _selectedPlanId = plans.isEmpty
+                                  ? null
+                                  : (plans
+                                          .firstWhere(
+                                            (p) => p.isBestValue,
+                                            orElse: () => plans.first,
+                                          )
+                                          .id);
+                              _autoSelected = true;
+                            });
+                          });
+                        }
+
+                        if (plans.length < 2) {
+                          return const SizedBox.shrink();
+                        }
+
+                        final SubscriptionPlanEntity first = plans[0];
+                        final SubscriptionPlanEntity second = plans[1];
+
+                        return LayoutBuilder(
+                          builder: (context, cardConstraints) {
+                            final bool narrow =
+                                cardConstraints.maxWidth < 420;
+                            return narrow
+                                ? Column(
+                                    children: [
+                                      _TariffCard(
+                                        plan: first,
+                                        isBestValue: first.isBestValue,
+                                        isSelected:
+                                            _selectedPlanId == first.id,
+                                        onTap: () => setState(() {
+                                          _selectedPlanId = first.id;
+                                        }),
+                                      ),
+                                      SizedBox(height: 14),
+                                      _TariffCard(
+                                        plan: second,
+                                        isBestValue: second.isBestValue,
+                                        isSelected:
+                                            _selectedPlanId == second.id,
+                                        onTap: () => setState(() {
+                                          _selectedPlanId = second.id;
+                                        }),
+                                      ),
+                                    ],
+                                  )
+                                : Row(
+                                    children: [
+                                      Expanded(
+                                        child: _TariffCard(
+                                          plan: first,
+                                          isBestValue: first.isBestValue,
+                                          isSelected: _selectedPlanId ==
+                                              first.id,
+                                          onTap: () => setState(() {
+                                            _selectedPlanId = first.id;
+                                          }),
+                                        ),
+                                      ),
+                                      const SizedBox(width: 14),
+                                      Expanded(
+                                        child: _TariffCard(
+                                          plan: second,
+                                          isBestValue: second.isBestValue,
+                                          isSelected: _selectedPlanId ==
+                                              second.id,
+                                          onTap: () => setState(() {
+                                            _selectedPlanId = second.id;
+                                          }),
+                                        ),
+                                      ),
+                                    ],
+                                  );
+                          },
+                        );
+                      }
+
+                      return const SizedBox.shrink();
+                    },
+                  ),
+
+                  SizedBox(height: isSmall ? 22 : 28),
+
+                  Text(
+                    'Безопасная оплата. Отменить можно в любой момент.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: Colors.white.withValues(alpha: 0.65),
+                      fontSize: isSmall ? 13 : 14,
+                      height: 1.35,
+                    ),
+                  ),
+                  SizedBox(height: isSmall ? 10 : 18),
+
+                  SizedBox(
                     height: bottomButtonHeight,
                     child: BlocBuilder<SubscriptionBloc, SubscriptionState>(
                       builder: (context, state) {
@@ -229,6 +203,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
 
                         return GlassButton(
                           label: 'Попробовать бесплатно',
+                          textColor: Colors.white.withValues(alpha: 0.9),
                           onPressed: isLoading
                               ? null
                               : () {
@@ -240,8 +215,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
                       },
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             );
           },
         ),
@@ -378,14 +353,15 @@ class _BestValueTariffGlassCardState
     extends State<_BestValueTariffGlassCard>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
+  late final Animation<double> _linearAnimation;
 
   @override
   void initState() {
     super.initState();
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 1800),
-    )..repeat();
+      duration: const Duration(milliseconds: 3000), // Чуть медленнее для плавности
+    )..repeat(); // reverse: false по умолчанию — анимация идет только вперед
   }
 
   @override
@@ -401,10 +377,10 @@ class _BestValueTariffGlassCardState
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, _) {
-        // Анимируем градиент для эффекта "пылающей рамки".
-        final double t = _controller.value;
-        final Alignment begin = Alignment(-1.0 + 2.0 * t, -0.3);
-        final Alignment end = Alignment(1.0 - 2.0 * t, 1.3);
+        // Используем синус и косинус для создания кругового движения градиента
+        final double angle = 2 * pi * _controller.value;
+        final Alignment begin = Alignment(cos(angle), sin(angle));
+        final Alignment end = Alignment(-cos(angle), -sin(angle));
 
         return Container(
           decoration: BoxDecoration(
@@ -413,35 +389,28 @@ class _BestValueTariffGlassCardState
               begin: begin,
               end: end,
               colors: [
-                ZenPulseColors.accent.withValues(alpha: 0.10),
-                ZenPulseColors.accent.withValues(alpha: 0.85),
-                Colors.white.withValues(alpha: 0.35),
-                ZenPulseColors.accent.withValues(alpha: 0.90),
+                ZenPulseColors.accent.withValues(alpha: 0.2),
+                ZenPulseColors.accent,
+                Colors.white.withValues(alpha: 0.5),
+                ZenPulseColors.accent,
               ],
-              stops: const [0.0, 0.35, 0.6, 1.0],
+              stops: const [0.0, 0.3, 0.5, 1.0],
             ),
             boxShadow: [
               BoxShadow(
-                color: ZenPulseColors.accent.withValues(alpha: 0.45),
-                blurRadius: 38,
-                spreadRadius: 2,
-              ),
-              BoxShadow(
-                color: Colors.white.withValues(alpha: 0.12),
-                blurRadius: 18,
+                color: ZenPulseColors.accent.withValues(alpha: 0.4),
+                blurRadius: 25,
                 spreadRadius: 1,
               ),
             ],
           ),
-          padding: const EdgeInsets.all(2.5), // "толщина" градиентной рамки
+          padding: const EdgeInsets.all(2.5), // Толщина рамки
           child: GlassContainer(
-            // Тёмный матовый слой внутри карточки, чтобы белый текст
-            // оставался контрастным на фоне яркого "пылающего" бордера.
             backgroundColor: ZenPulseColors.background,
-            backgroundOpacity: 0.82,
+            backgroundOpacity: 0.85,
             borderRadius: radius,
             padding: const EdgeInsets.all(18),
-            blurSigma: 13,
+            blurSigma: 12,
             child: _TariffCardInner(
               plan: widget.plan,
               isBestValue: true,
@@ -477,8 +446,6 @@ class _TariffCardInner extends StatelessWidget {
       children: [
         Text(
           plan.title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
           style: TextStyle(
             fontSize: titleFontSize,
             fontWeight: FontWeight.w900,
@@ -514,8 +481,6 @@ class _TariffCardInner extends StatelessWidget {
                 Expanded(
                   child: Text(
                     benefit,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       color: Colors.white.withValues(alpha: 0.92),
                       fontSize: benefitFontSize,
