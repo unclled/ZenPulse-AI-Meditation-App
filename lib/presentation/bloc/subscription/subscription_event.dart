@@ -14,4 +14,3 @@ class CheckSubscription extends SubscriptionEvent {
 class PurchaseSubscription extends SubscriptionEvent {
   const PurchaseSubscription();
 }
-
